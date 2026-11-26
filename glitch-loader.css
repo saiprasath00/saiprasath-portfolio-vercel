@@ -1,0 +1,353 @@
+/* =========================================================================
+   glitch-loader.css — Spider-Verse "xlsx → pbix" intro loader
+   Standalone. Every class is prefixed with sv- to avoid collisions.
+   Fallbacks are hardcoded so the overlay works even if :root vars are absent.
+   ========================================================================= */
+
+#sv-loader {
+  position: fixed;
+  inset: 0;
+  /* motion-fx.css uses 2147483647 for .fx-progress/.fx-toast; JS lifts this
+     overlay to the last DOM position so an equal max z-index still wins. */
+  z-index: 2147483647;
+  overflow: hidden;
+  background: radial-gradient(120% 120% at 50% 35%, #1b1030 0%, #0b0b0f 62%, #050507 100%);
+  color: #FCFCFA;
+  font-family: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  cursor: pointer;
+  will-change: clip-path, opacity;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  /* clip-path is animated in phase 4 (JS sets it); start fully open */
+  clip-path: inset(0 0 0 0);
+}
+
+/* ---------- Background: static, calm — no full-screen glitch ---------- */
+.sv-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- Stage wrapper ---------- */
+.sv-stage {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+}
+/* A single centred card — it morphs from Excel to Power BI in place. */
+.sv-stage > .sv-card {
+  grid-area: 1 / 1;
+  width: min(88vw, 460px);
+  transition: background .35s ease, color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+
+/* ---------- File window card ---------- */
+.sv-card {
+  position: relative;
+  background: #FFFFFF;
+  color: #182019;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  will-change: transform, opacity;
+  transform-origin: 50% 50%;
+  animation: sv-card-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+@keyframes sv-card-pop {
+  0%   { transform: scale(0.82) translateY(14px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+/* The Excel WINDOW itself glitches — contained to this card, never the
+   whole screen. RGB split + stepped tear + clipped slices. */
+.sv-card.is-glitching {
+  animation: sv-card-glitch 0.14s steps(2) infinite;
+  box-shadow:
+    0 30px 80px -20px rgba(0, 0, 0, 0.7),
+    -5px 0 0 rgba(255, 0, 72, 0.7),
+     5px 0 0 rgba(0, 220, 255, 0.7);
+}
+.sv-card.is-glitching::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom,
+    transparent 0 13px,
+    rgba(255, 0, 72, 0.30) 13px 16px,
+    transparent 16px 29px,
+    rgba(0, 220, 255, 0.26) 29px 32px);
+  animation: sv-card-tear 0.3s steps(3) infinite;
+}
+@keyframes sv-card-glitch {
+  0%   { transform: translate(0, 0) skewX(0deg);      clip-path: inset(0 0 0 0); }
+  20%  { transform: translate(-6px, 2px) skewX(-2deg); clip-path: inset(6% 0 0 0); }
+  40%  { transform: translate(5px, -2px) skewX(1.5deg); clip-path: inset(0 0 9% 0); }
+  60%  { transform: translate(-4px, 1px) skewX(-1deg);  clip-path: inset(12% 0 4% 0); }
+  80%  { transform: translate(3px, -1px) skewX(2deg);   clip-path: inset(0 0 5% 0); }
+  100% { transform: translate(0, 0) skewX(0deg);      clip-path: inset(0 0 0 0); }
+}
+@keyframes sv-card-tear { to { transform: translateY(16px); } }
+.sv-card-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #217346;
+  color: #fff;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+}
+.sv-dots { display: inline-flex; gap: 6px; margin-right: 4px; }
+.sv-dots i {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  display: inline-block;
+}
+.sv-card-body {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 20px 20px 16px;
+}
+
+/* Excel-style file icon */
+.sv-xlsx-icon {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px; height: 52px;
+  border-radius: 8px;
+  background: #217346;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.sv-xlsx-icon::before {
+  content: "";
+  width: 26px; height: 26px;
+  background:
+    linear-gradient(#fff, #fff) 0 0 / 100% 3px no-repeat,
+    linear-gradient(#fff, #fff) 0 0 / 3px 100% no-repeat,
+    linear-gradient(#fff, #fff) 100% 0 / 100% 3px no-repeat,
+    linear-gradient(#fff, #fff) 100% 100% / 3px 100% no-repeat;
+  border-radius: 2px;
+  opacity: 0.95;
+}
+.sv-xlsx-icon::after {
+  content: "X";
+  position: absolute;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 700;
+  font-size: 20px;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.sv-card-text { min-width: 0; }
+.sv-title {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  color: #182019;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sv-sub {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12px;
+  color: #52605a;
+  margin-top: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sv-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 1px;
+  vertical-align: -2px;
+  background: #217346;
+  animation: sv-caret-blink 1s steps(1) infinite;
+}
+@keyframes sv-caret-blink { 50% { opacity: 0; } }
+
+/* Progress bar */
+.sv-progress {
+  position: relative;
+  height: 6px;
+  margin: 0 20px 20px;
+  border-radius: 999px;
+  background: #E7E9E1;
+  overflow: hidden;
+}
+.sv-progress-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  background: linear-gradient(90deg, #217346, #00dcff, #f2c811, #ff2a5f, #217346);
+  background-size: 300% 100%;
+  border-radius: 999px;
+  transition: width 0.18s linear;
+  animation: sv-progress-flow 1.1s linear infinite;
+  will-change: width;
+}
+@keyframes sv-progress-flow { to { background-position: 300% 0; } }
+
+/* ---------- Text-only glitch (filename + status line) ----------
+   No full-screen tears, flashes or bursts: the glitch lives in the words. */
+.sv-text-glitch {
+  display: inline-block;
+  animation: sv-text-jitter 0.12s steps(2) infinite;
+  text-shadow:
+    -2px 0 rgba(255, 0, 72, 0.95),
+     2px 0 rgba(0, 220, 255, 0.95),
+     0 0 12px rgba(255, 255, 255, 0.35);
+  clip-path: inset(0 0 0 0);
+}
+@keyframes sv-text-jitter {
+  0%   { transform: translate(0, 0);     clip-path: inset(0 0 12% 0); }
+  25%  { transform: translate(-2px, 1px); clip-path: inset(18% 0 0 0); }
+  50%  { transform: translate(2px, -1px); clip-path: inset(0 0 32% 0); }
+  75%  { transform: translate(-1px, 0);   clip-path: inset(8% 0 8% 0); }
+  100% { transform: translate(0, 0);     clip-path: inset(0 0 0 0); }
+}
+
+.sv-skip-hint {
+  position: absolute;
+  z-index: 6;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.7);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+/* ---------- Power BI phase ---------- */
+#sv-loader.sv-pbi { background: #0B0B0F; }
+.sv-pbi-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 18px),
+    radial-gradient(120% 100% at 50% 0%, #F2C811 0%, #E0B408 42%, #0B0B0F 100%);
+  opacity: 0;
+  transform: scaleY(0);
+  transform-origin: 50% 0%;
+  will-change: transform, opacity;
+}
+#sv-loader.sv-pbi .sv-pbi-bg { opacity: 1; }
+
+/* The SAME card restyles into the Power BI report window. */
+.sv-morph-extra { display: none; padding: 0 20px 18px; }
+.sv-in-card { display: none; }
+
+.sv-card.sv-morphed {
+  background: #11131A;
+  color: #FCFCFA;
+  border: 1px solid rgba(242, 200, 17, 0.35);
+  border-radius: 10px;
+  box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(242, 200, 17, 0.15);
+}
+.sv-card.sv-morphed .sv-card-bar {
+  background: #0B0B0F;
+  border-bottom: 1px solid rgba(242, 200, 17, 0.25);
+}
+.sv-card.sv-morphed .sv-xlsx-icon,
+.sv-card.sv-morphed .sv-progress,
+.sv-card.sv-morphed .sv-caret { display: none; }
+.sv-card.sv-morphed .sv-in-card { display: flex; }
+.sv-card.sv-morphed .sv-morph-extra { display: block; }
+.sv-card.sv-morphed .sv-title { color: #F2C811; }
+.sv-card.sv-morphed .sv-sub { color: #C8D0DC; }
+.sv-pbi-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 4px 0 14px;
+}
+.sv-pbi-kpis > div {
+  background: rgba(242, 200, 17, 0.08);
+  border: 1px solid rgba(242, 200, 17, 0.28);
+  border-radius: 8px;
+  padding: 9px 10px;
+}
+.sv-pbi-kpis small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: .04em;
+  color: #C8D0DC;
+  margin-bottom: 4px;
+}
+.sv-pbi-kpis b {
+  font-family: var(--mono, "JetBrains Mono", monospace);
+  font-size: 20px;
+  color: #F2C811;
+}
+.sv-pbi-barlogo {
+  position: relative;
+  flex: 0 0 auto;
+  width: 52px; height: 52px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px;
+  background: #0B0B0F;
+  border-radius: 8px;
+}
+.sv-pbi-barlogo i {
+  display: block;
+  width: 6px;
+  background: #F2C811;
+  border-radius: 2px 2px 0 0;
+  transform: scaleY(0);
+  transform-origin: 50% 100%;
+}
+.sv-pbi-barlogo i:nth-child(1) { height: 40%; animation: sv-bar-grow 0.5s 0.00s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+.sv-pbi-barlogo i:nth-child(2) { height: 70%; animation: sv-bar-grow 0.5s 0.08s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+.sv-pbi-barlogo i:nth-child(3) { height: 55%; animation: sv-bar-grow 0.5s 0.16s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+.sv-pbi-barlogo i:nth-child(4) { height: 90%; animation: sv-bar-grow 0.5s 0.24s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+.sv-pbi-barlogo i:nth-child(5) { height: 100%; animation: sv-bar-grow 0.5s 0.32s cubic-bezier(0.2, 1.3, 0.4, 1) forwards; }
+@keyframes sv-bar-grow { to { transform: scaleY(1); } }
+
+.sv-dax {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 12.5px;
+  color: #0B0B0F;
+  background: rgba(255, 255, 255, 0.92);
+  border-radius: 6px;
+  padding: 8px 12px;
+  display: inline-block;
+  margin-top: 2px;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+.sv-dax b { color: #2F6FEB; }
+
+/* ---------- Utility ---------- */
+.sv-hidden { display: none !important; }
+
+/* ---------- Reduced motion: instant, static, still legible ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #sv-loader *,
+  #sv-loader *::before,
+  #sv-loader *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  #sv-loader .sv-card { animation: none !important; }
+  #sv-loader .sv-caret { animation: none !important; }
+}

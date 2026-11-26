@@ -13,31 +13,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="styles.css" />
-<style>
-#site-loader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#f7f8f5;color:#1f3028;text-align:center;padding:24px;transition:opacity .4s ease}
-#site-loader .loader-doc{font:600 12.5px 'JetBrains Mono',ui-monospace,Consolas,monospace;color:#49534a;letter-spacing:.02em}
-#site-loader .loader-doc b{color:#185C37}
-#site-loader .load-grid{display:grid;grid-template-columns:repeat(4,20px);grid-auto-rows:15px;gap:3px}
-#site-loader .load-grid i{width:20px;height:15px;background:#e7e9e1;border-radius:2px;animation:loadCell 1.2s ease-in-out infinite}
-#site-loader .load-grid i:nth-child(even){animation-delay:.3s}
-#site-loader .load-grid i:nth-child(3n){animation-delay:.6s}
-#site-loader .load-grid i.on{background:#217346;animation:none}
-@keyframes loadCell{0%,100%{opacity:.4;background:#e7e9e1}50%{opacity:1;background:#217346}}
-#site-loader .loader-bar{width:200px;height:4px;background:#d4e2d7;border-radius:4px;overflow:hidden}
-#site-loader .loader-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#217346,#2F6FEB,#7C3AED);animation:loadFill 2s ease-out forwards}
-@keyframes loadFill{to{width:100%}}
-#site-loader.done{opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:reduce){#site-loader .load-grid i{animation:none}#site-loader .loader-bar i{animation:none;width:100%}}
-</style>
+<link rel="stylesheet" href="glitch-loader.css" />
+<link rel="stylesheet" href="motion-fx.css" />
+<link rel="stylesheet" href="more-motion.css" />
 </head>
 <body>
-<div id="site-loader" role="status">
-  <span class="load-grid" aria-hidden="true"><i class="on"></i><i></i><i></i><i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i></span>
-  <span class="loader-doc">Opening <b>Sai_Prasath_Portfolio.xlsx</b> · recalculating</span>
-  <span class="loader-bar" aria-hidden="true"><i></i></span>
-</div>
-<script>window.addEventListener('load',function(){setTimeout(function(){var loader=document.getElementById('site-loader');loader.classList.add('done');setTimeout(function(){loader.remove()},350)},2000)});</script>
-<noscript><style>#site-loader{display:none}</style></noscript>
+<noscript><style>#sv-loader{display:none}</style></noscript>
 
 <!-- ============ STICKY APP CHROME ============ -->
 <header class="chrome">
@@ -152,7 +133,6 @@
     <section class="block block--hero" id="about" data-sheet="about" data-cell="B2" data-formula='=CONCAT("Hello, I''m ",B2," — B.Com graduate & aspiring data analyst")'>
       <div class="hero-grid">
         <div class="hero-main">
-          <div class="cell-tag">B2</div>
           <h1 class="display">
             <span class="type-line" data-type="Sai Prasath D P"></span><span class="cell-caret" aria-hidden="true"></span>
           </h1>
@@ -301,14 +281,13 @@
         <div class="x2p-row">
           <span class="x2p-node x2p-excel"><span class="x2p-ic">▦</span><b>Excel</b><em>workbook</em></span>
           <span class="x2p-track"><i class="x2p-fill"></i><i class="x2p-spark"></i></span>
-          <span class="x2p-node x2p-pbi"><span class="x2p-ic x2p-ic--pbi" aria-hidden="true"><i></i><i></i><i></i></span><b>Power BI</b><em>report</em><span class="x2p-pointer" aria-hidden="true"></span></span>
+          <span class="x2p-node x2p-pbi"><span class="x2p-ic x2p-ic--pbi" aria-hidden="true"><i></i><i></i><i></i></span><b>Power BI</b><em>report</em></span>
         </div>
         <p class="x2p-cap">Same numbers. A different lens. <span>The workbook becomes a report.</span></p>
       </div>
 
       <!-- Project 2 -->
       <article class="project project--pbi" data-cell="B40" data-formula='=TCS_Outlook_Dashboard'>
-        <div class="pbi-projection" aria-hidden="true"><span class="pbi-beam"></span><span class="pbi-glare"></span></div>
         <div class="project-head">
           <div class="pbi-brand">
             <span class="pbi-logo" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -631,5 +610,8 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="script.js" defer></script>
 <script src="enhance.js" defer></script>
+<script src="glitch-loader.js" defer></script>
+<script src="motion-fx.js" defer></script>
+<script src="more-motion.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,141 @@
+/* ============================================================
+   more-motion.css — additive "workbook has weight" motion layer
+   Pairs with more-motion.js. Everything prefixed .mm- and every
+   decorative layer is pointer-events:none. No GSAP dependency.
+   Does not duplicate script.js / enhance.js / motion-fx.js /
+   glitch-loader.js effects.
+   ============================================================ */
+
+/* ---------- 1. sheet-tab switching wipe ----------
+   Two counter-moving translucent bands sweep the viewport when a
+   sheet tab (or the hero jump link) is activated. JS only toggles
+   .is-running; the animation itself is CSS/compositor-only. */
+.mm-wipe{
+  position:fixed;
+  inset:0;
+  z-index:2147482000;              /* above page + sticky chrome, below loader/progress */
+  overflow:hidden;
+  visibility:hidden;
+  pointer-events:none;             /* decorative: never eats clicks */
+  contain:strict;
+}
+.mm-wipe.is-running{visibility:visible}
+.mm-wipe__band{
+  position:absolute;
+  top:-10%;bottom:-10%;
+  left:-62vw;
+  width:62vw;
+  pointer-events:none;
+  opacity:0;
+  will-change:transform,opacity;
+  background:linear-gradient(90deg,
+    rgba(33,115,70,0) 0%,
+    rgba(33,115,70,.05) 22%,
+    rgba(47,111,235,.13) 58%,
+    rgba(242,200,17,.08) 86%,
+    rgba(33,115,70,0) 100%);
+  border-left:2px solid rgba(33,115,70,.55);
+  border-right:1px solid rgba(47,111,235,.35);
+}
+/* second band starts off the RIGHT edge and travels back left */
+.mm-wipe__band--b{
+  left:auto;
+  right:-62vw;
+  border-left:1px solid rgba(47,111,235,.35);
+  border-right:2px solid rgba(33,115,70,.55);
+}
+
+/* faint scanline texture inside the band, still pointer-inert */
+.mm-wipe__band::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:repeating-linear-gradient(to bottom,
+    rgba(255,255,255,.16) 0 1px,
+    transparent 1px 6px);
+  opacity:.35;
+}
+.mm-wipe.is-running .mm-wipe__band{
+  animation:mmWipe .62s cubic-bezier(.55,0,.2,1) both;
+}
+.mm-wipe.is-running .mm-wipe__band--b{
+  animation-name:mmWipeBack;
+  animation-duration:.58s;
+  animation-delay:.06s;
+  opacity:0;
+}
+@keyframes mmWipe{
+  0%  {transform:translate3d(0,0,0);opacity:0}
+  10% {opacity:1}
+  85% {opacity:1}
+  100%{transform:translate3d(170vw,0,0);opacity:0}
+}
+@keyframes mmWipeBack{
+  0%  {transform:translate3d(0,0,0);opacity:0}
+  12% {opacity:.85}
+  80% {opacity:.85}
+  100%{transform:translate3d(-170vw,0,0);opacity:0}
+}
+
+/* ---------- 2. controls have physical weight ----------
+   Uses the independent `scale` property so the existing inline
+   transforms from enhance.js (magnetic buttons / card tilt) are
+   preserved instead of being overwritten. */
+@media (hover:hover) and (pointer:fine){
+  .btn{
+    transition:transform .18s ease,box-shadow .18s ease,
+               border-color .18s ease,background .18s ease,
+               scale .34s cubic-bezier(.22,1.7,.36,1);
+  }
+  .tab{
+    transition:color .15s,background .15s,
+               scale .34s cubic-bezier(.22,1.7,.36,1);
+  }
+  .scenario-btn{
+    transition:all .15s,scale .34s cubic-bezier(.22,1.7,.36,1);
+  }
+  .pbi-tab{
+    transition:scale .34s cubic-bezier(.22,1.7,.36,1);
+  }
+  .btn,.tab,.scenario-btn,.pbi-tab{transform-origin:center center}
+  .btn:active,.tab:active,.scenario-btn:active,.pbi-tab:active{
+    scale:.94 .88;                 /* squish under the press */
+  }
+}
+
+/* ---------- 3. satisfying focus ring ----------
+   Existing outline stays; a one-shot halo blooms outward. */
+.btn:focus-visible,
+.tab:focus-visible,
+.scenario-btn:focus-visible,
+.pbi-tab:focus-visible{
+  outline-offset:3px;
+  animation:mmFocus .85s ease-out 1;
+}
+@keyframes mmFocus{
+  0%  {box-shadow:0 0 0 0 rgba(33,115,70,.55)}
+  100%{box-shadow:0 0 0 10px rgba(33,115,70,0)}
+}
+
+/* ---------- 4. JS-applied motion flags ----------
+   The velocity skew and hero depth are driven from more-motion.js
+   with transforms; these hints keep paint/compositing cheap. */
+.sheetwrap{transform-origin:50% 0;will-change:transform}
+.hero-main,.hero-side{will-change:transform}
+
+/* ---------- reduced-motion / runtime toggle ---------- */
+.mm-reduced .mm-wipe{display:none!important}
+.mm-reduced .sheetwrap,
+.mm-reduced .hero-main,
+.mm-reduced .hero-side{transform:none!important}
+.mm-reduced .btn,
+.mm-reduced .tab,
+.mm-reduced .scenario-btn,
+.mm-reduced .pbi-tab{scale:1!important;animation:none!important}
+
+@media (prefers-reduced-motion:reduce){
+  .mm-wipe{display:none!important}
+  .sheetwrap,.hero-main,.hero-side{transform:none!important}
+  .btn,.tab,.scenario-btn,.pbi-tab{scale:1!important;animation:none!important}
+}

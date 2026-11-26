@@ -1,0 +1,195 @@
+/* ============================================================
+   motion-fx.css — additive ambient motion layer
+   Pairs with motion-fx.js. All decorative layers are
+   pointer-events:none and prefixed .fx- / #fx-.
+   Respects prefers-reduced-motion (JS also gates effects).
+   ============================================================ */
+
+/* ---------- 1. scroll progress bar ---------- */
+.fx-progress{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:3px;
+  z-index:2147483647;            /* above everything, incl. sticky chrome */
+  pointer-events:none;
+  transform-origin:0 50%;
+  transform:scaleX(0);           /* JS drives scaleX via rAF */
+  background:linear-gradient(90deg,#217346 0%,#2F6FEB 45%,#F2C811 100%);
+  will-change:transform;
+  contain:strict;
+}
+
+/* ---------- 2. pointer glow (fine pointer only) ---------- */
+.fx-glow{
+  position:fixed;
+  top:0;left:0;
+  width:520px;height:520px;
+  margin:-260px 0 0 -260px;      /* center on cursor */
+  border-radius:50%;
+  pointer-events:none;
+  z-index:9;
+  opacity:0;
+  mix-blend-mode:screen;         /* soft-light fallback below */
+  background:radial-gradient(circle at center,
+    rgba(47,111,235,.20) 0%,
+    rgba(33,115,70,.12) 32%,
+    rgba(242,200,17,.05) 55%,
+    rgba(255,255,255,0) 72%);
+  will-change:transform,opacity;
+  transition:opacity .45s ease;
+  contain:strict;
+}
+.fx-glow.is-on{opacity:1}
+@supports (mix-blend-mode:soft-light){
+  .fx-glow{mix-blend-mode:soft-light}
+}
+
+/* ---------- 3. comic hover glitch on headings ---------- */
+@media (hover:hover) and (pointer:fine){
+  .fx-glitch.is-glitching{
+    animation:fxGlitch .30s steps(1,end) 1;
+  }
+}
+@keyframes fxGlitch{
+  0%  {text-shadow: 2px 0 rgba(255,0,60,.85), -2px 0 rgba(0,220,255,.85); transform:translateX(0)}
+  12% {text-shadow:-3px 0 rgba(255,0,60,.85),  3px 0 rgba(0,220,255,.85); transform:translateX(1.5px)}
+  24% {text-shadow: 3px 0 rgba(255,0,60,.85), -3px 0 rgba(0,220,255,.85); transform:translateX(-1.5px)}
+  36% {text-shadow:-2px 0 rgba(255,0,60,.85),  2px 0 rgba(0,220,255,.85); transform:translateX(1px)}
+  48% {text-shadow: 2px 0 rgba(255,0,60,.85), -2px 0 rgba(0,220,255,.85); transform:translateX(-1px)}
+  60% {text-shadow:-1px 0 rgba(255,0,60,.85),  1px 0 rgba(0,220,255,.85); transform:translateX(.5px)}
+  100%{text-shadow: 0 0 transparent, 0 0 transparent;               transform:translateX(0)}
+}
+
+/* ---------- 4. ambient floating data particles ---------- */
+.fx-particles{
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  pointer-events:none;
+  z-index:0;                     /* behind hero content (content is z-index:1) */
+  contain:layout paint;
+}
+.fx-particle{
+  position:absolute;
+  bottom:-10%;
+  font-family:var(--mono,"JetBrains Mono",monospace);
+  font-size:var(--fx-size,15px);
+  font-weight:500;
+  color:var(--green,#217346);
+  opacity:0;
+  white-space:nowrap;
+  user-select:none;
+  will-change:transform,opacity;
+  animation-name:fxFloatUp;
+  animation-timing-function:linear;
+  animation-iteration-count:infinite;
+}
+@keyframes fxFloatUp{
+  0%  {transform:translate3d(0,0,0);opacity:0}
+  10% {opacity:var(--fx-op,.09)}
+  50% {transform:translate3d(var(--fx-drift,14px),-46vh,0)}
+  90% {opacity:var(--fx-op,.09)}
+  100%{transform:translate3d(0,-92vh,0);opacity:0}
+}
+
+/* ---------- 5. grid shimmer sweep ---------- */
+.fx-shimmer{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:8;
+  overflow:hidden;
+  contain:strict;
+}
+.fx-shimmer::before{
+  content:"";
+  position:absolute;
+  top:-20%;left:-60%;
+  width:55%;height:140%;
+  background:linear-gradient(105deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.06) 40%,
+    rgba(242,200,17,.05) 52%,
+    rgba(255,255,255,.06) 62%,
+    rgba(255,255,255,0) 100%);
+  transform:translate3d(0,0,0) rotate(8deg);
+  opacity:0;
+  will-change:transform,opacity;
+}
+.fx-shimmer.is-sweeping::before{
+  animation:fxSweep 1.6s cubic-bezier(.4,0,.2,1) 1;
+}
+@keyframes fxSweep{
+  0%  {transform:translate3d(0,0,0) rotate(8deg);opacity:0}
+  15% {opacity:1}
+  85% {opacity:1}
+  100%{transform:translate3d(320%,0,0) rotate(8deg);opacity:0}
+}
+
+/* ---------- 6. Konami matrix-rain + toast ---------- */
+.fx-rain{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:2147483646;
+  overflow:hidden;
+  contain:strict;
+}
+.fx-rain-col{
+  position:absolute;
+  top:-20px;
+  font-family:var(--mono,"JetBrains Mono",monospace);
+  font-size:var(--fx-size,15px);
+  line-height:1.15;
+  color:var(--green,#217346);
+  text-shadow:0 0 6px rgba(33,115,70,.55);
+  white-space:pre;
+  will-change:transform,opacity;
+  animation-name:fxRainFall;
+  animation-timing-function:linear;
+  animation-iteration-count:1;
+  animation-fill-mode:forwards;
+}
+@keyframes fxRainFall{
+  from{transform:translate3d(0,-10vh,0);opacity:.9}
+  to  {transform:translate3d(0,115vh,0);opacity:0}
+}
+
+.fx-toast{
+  position:fixed;
+  left:50%;bottom:26px;
+  transform:translateX(-50%) translateY(20px);
+  z-index:2147483647;
+  padding:11px 18px;
+  border-radius:8px;
+  background:#182019;
+  color:#FCFCFA;
+  font-family:var(--mono,"JetBrains Mono",monospace);
+  font-size:12.5px;font-weight:600;letter-spacing:.02em;
+  max-width:calc(100vw - 32px);   /* long text must not create horizontal scroll */
+  white-space:normal;
+  text-align:center;
+  box-shadow:0 10px 30px -12px rgba(0,0,0,.5),0 0 0 1px rgba(242,200,17,.35);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .3s ease,transform .3s cubic-bezier(.2,.9,.3,1.4);
+  contain:layout paint;
+}
+.fx-toast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
+.fx-toast b{color:#F2C811}
+
+/* ---------- 7. section tag parallax ---------- */
+/* transform is applied by ScrollTrigger (GSAP). No CSS needed beyond
+   keeping these elements transform-friendly; left intentionally empty. */
+.fx-tag-parallax{will-change:transform}
+
+/* ---------- reduced-motion safety net ---------- */
+@media (prefers-reduced-motion:reduce){
+  .fx-particle,.fx-rain-col{animation:none !important;display:none !important}
+  .fx-shimmer{display:none !important}
+  .fx-glitch.is-glitching{animation:none !important}
+  .fx-glow{display:none !important}
+  .fx-toast{transition:none !important}
+  .fx-tag-parallax{will-change:auto !important}
+  .fx-progress{transition:none;will-change:auto}
+}
