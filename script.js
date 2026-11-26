@@ -7,6 +7,8 @@
 
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGSAP = typeof window.gsap !== "undefined";
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  const fine = window.matchMedia("(max-width:640px)").matches;
 
   /* ---------------- helpers ---------------- */
   const $ = (s, r = document) => r.querySelector(s);
@@ -124,7 +126,7 @@
 
   if (!reduce) {
     sheet.addEventListener("mousemove", (e) => {
-      if (window.matchMedia("(pointer: coarse)").matches) return;
+      if (coarse || fine) return;
       lastEvt = e;
       if (!raf) raf = requestAnimationFrame(moveCursor);
     });
@@ -366,7 +368,7 @@
   let autoIdx = 1;
   let userHeld = false;
   function startAuto() {
-    if (reduce) return;
+    if (reduce || fine) return;
     stopAuto();
     autoTimer = setInterval(() => {
       if (userHeld) return;
@@ -415,6 +417,17 @@
     }, { threshold: 0.25 });
     chartObs.observe(svg);
     setScenario("base", false);
+
+    // pause auto-cycler when page is hidden (battery optimization)
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        stopAuto();
+      } else if (svg && !userHeld) {
+        // restart if chart is still visible
+        const rect = svg.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.75) startAuto();
+      }
+    });
   }
 
   /* ---------------- Power BI pane tabs ---------------- */

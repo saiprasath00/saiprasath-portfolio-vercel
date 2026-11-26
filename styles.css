@@ -181,7 +181,7 @@ ul,ol{padding:0;list-style:none}
 /* ============================================================
    WORKSHEET
    ============================================================ */
-.sheetwrap{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto}
+.sheetwrap{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto;overflow-x:auto}
 
 /* row-number gutter */
 .gutter{
@@ -206,6 +206,7 @@ ul,ol{padding:0;list-style:none}
   background-size:calc(100% / 12) var(--row);
   background-position:0 0;
   border-bottom:1px solid var(--grid-strong);
+  overflow-x:hidden;
 }
 
 /* blocks */
@@ -235,21 +236,22 @@ ul,ol{padding:0;list-style:none}
 }
 .display{
   font-family:var(--display);
-  font-size:clamp(40px,7.2vw,84px);
+  font-size:clamp(36px,6.5vw,72px);
   line-height:.98;font-weight:800;letter-spacing:-.035em;
   margin-bottom:10px;
 }
 .display--sm{font-size:clamp(34px,5.2vw,60px)}
 .lead{font-size:clamp(16px,1.6vw,19px);color:var(--ink-soft);max-width:60ch}
 .muted{color:var(--muted)}
-.fineprint{font-size:12px;color:var(--muted);margin-top:10px;max-width:70ch}
+.fineprint{font-size:12px;color:var(--muted);margin-top:10px;max-width:70ch;overflow-wrap:break-word}
 .section-head{margin-bottom:26px}
 
 .cell-tag{
-  position:absolute;top:10px;left:8px;
+  display:inline-block;
   font-family:var(--mono);font-size:10px;color:var(--green);
   background:var(--green-soft);border:1px solid #C7E2D1;
-  padding:1px 6px;border-radius:3px;
+  padding:2px 7px;border-radius:3px;
+  margin-bottom:10px;
 }
 .cell-caret{
   display:inline-block;width:3px;height:.78em;margin-left:.06em;
@@ -259,6 +261,7 @@ ul,ol{padding:0;list-style:none}
 
 /* hero */
 .hero-grid{display:grid;grid-template-columns:1.55fr .95fr;gap:38px;align-items:start}
+.hero-main{overflow-wrap:break-word}
 .hero-sub{
   font-family:var(--mono);font-size:13.5px;color:var(--green-deep);
   margin-bottom:18px;letter-spacing:-.01px;
@@ -385,7 +388,9 @@ ul,ol{padding:0;list-style:none}
     linear-gradient(var(--grid-soft) 1px,transparent 1px) 0 0/100% 32px,
     var(--cell);
   padding:16px 18px 14px;
+  overflow-x:auto;
 }
+.chart-surface{overflow-x:auto}
 .chart-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .chart-legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:11px;color:var(--muted)}
 .lg{display:inline-block;width:16px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
@@ -451,7 +456,7 @@ ul,ol{padding:0;list-style:none}
 
 /* power bi pane */
 .pbi{border:1px solid var(--grid-strong);border-radius:8px;overflow:hidden;margin:20px 0;background:var(--cell)}
-.pbi-tabs{display:flex;background:var(--header);border-bottom:1px solid var(--grid-strong);overflow-x:auto;scrollbar-width:none}
+.pbi-tabs{display:flex;background:var(--header);border-bottom:1px solid var(--grid-strong);overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .pbi-tabs::-webkit-scrollbar{display:none}
 .pbi-tab{
   border:none;background:none;padding:11px 16px;font-family:var(--mono);font-size:12px;
@@ -459,7 +464,7 @@ ul,ol{padding:0;list-style:none}
 }
 .pbi-tab:hover{color:var(--ink)}
 .pbi-tab.on{color:var(--green-deep);border-bottom-color:var(--green);background:var(--cell);font-weight:700}
-.pbi-pane{display:none;padding:20px 22px}
+.pbi-pane{display:none;padding:20px 22px;overflow-x:hidden}
 .pbi-pane.on{display:block;animation:paneIn .35s ease}
 @keyframes paneIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
@@ -636,13 +641,14 @@ ul,ol{padding:0;list-style:none}
   background:linear-gradient(#F4F5F0,#E9ECE1);
   border-top:1px solid var(--grid-strong);
   box-shadow:0 -6px 18px -14px rgba(24,32,25,.5);
+  max-width:100%;overflow-x:auto;
 }
-.tabs{display:flex;align-items:stretch;gap:1px;padding:0 10px;overflow-x:auto;scrollbar-width:none}
+.tabs{display:flex;align-items:stretch;gap:1px;padding:0 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory}
 .tabs::-webkit-scrollbar{display:none}
 .tab{
   position:relative;border:none;background:transparent;
   padding:9px 18px;font-family:var(--mono);font-size:12px;color:var(--muted);
-  border-top:2px solid transparent;transition:color .15s,background .15s;white-space:nowrap;
+  border-top:2px solid transparent;transition:color .15s,background .15s;white-space:nowrap;scroll-snap-align:start;
 }
 .tab:hover{color:var(--ink);background:rgba(255,255,255,.5)}
 .tab.on{color:var(--green-deep);background:var(--cell);border-top-color:var(--green);font-weight:700;box-shadow:0 -1px 0 var(--cell)}
@@ -672,28 +678,36 @@ ul,ol{padding:0;list-style:none}
   .habit-grid{grid-template-columns:1fr}
   .rtools{display:none}
   .ribbon{padding-bottom:0}
+  .hero-actions{gap:8px;flex-wrap:wrap}
+  .hero-actions .btn{min-height:44px}
 }
 @media (max-width:640px){
   :root{--gutter:32px;--row:30px}
   .block{padding:28px 18px 34px}
   .block--hero{padding-top:40px}
-  .titlebar{padding:7px 10px}
+  .titlebar{padding:5px 10px}
   .doc-save{display:none}
-  .menubar{font-size:11.5px;padding:2px 6px;overflow-x:auto}
+  .menubar{font-size:11px;padding:2px 6px;overflow-x:auto;display:none}
   .formulabar{font-size:11px}
-  .namebox{width:74px}
+  .namebox{width:70px}
   .pbi-tabs{font-size:11px}
-  .pbi-pane{padding:16px}
+  .pbi-pane{padding:14px}
   .kpi-grid,.margins{grid-template-columns:1fr}
   .lang-grid{grid-template-columns:1fr}
   .kv-row{grid-template-columns:1fr}
   .fin{font-size:11px}
-  .endmark{padding:18px}
+  .endmark{padding:16px}
   .endmark p{font-size:11px}
   .win-controls{display:none}
   .statusbar .st-live{display:none}
-  .scenario-stats{gap:18px}
-  .tb,.sb{grid-template-columns:74px 1fr auto}
+  .scenario-stats{gap:14px}
+  .tb,.sb{grid-template-columns:68px 1fr auto}
+  /* touch-friendly tap targets */
+  .tab{min-height:44px;padding:9px 14px}
+  .pbi-tab{min-height:44px;padding:10px 16px}
+  .scenario-btn{min-height:44px}
+  .btn{min-height:44px}
+  .tab--add{min-height:44px}
 }
 
 /* ============================================================
@@ -1164,6 +1178,8 @@ body.pbi-mode .formula .caret{background:var(--pbi-yellow-deep)}
   .x2p-node em{display:none}
   .rm-summary{gap:12px}
   .rm-meter{min-width:100%;margin-left:0}
+  .titlebar--pbi{padding:5px 10px}
+  body.pbi-mode .chrome{height:auto}
 }
 
 /* ============================================================
@@ -1236,5 +1252,7 @@ body.pbi-mode .st-sep{background:#333}
 
 @media (max-width:640px){
   .pbi-app{display:none}
-  .ribbon--pbi .rtools{display:flex}
+  .ribbon--pbi .rtools{display:none}
+  .ribbon--pbi .rtabs{justify-content:center}
+  body.pbi-mode .chrome{height:auto}
 }
