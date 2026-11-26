@@ -25,7 +25,7 @@
   --purple:#7C3AED;
 
   --row:34px;
-  --gutter:44px;
+  --gutter:36px;
   --colw:calc(100% / 12);
 
   --sans:"Instrument Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -170,6 +170,7 @@ ul,ol{padding:0;list-style:none}
   display:grid;grid-template-columns:var(--gutter) repeat(12,1fr);
   height:22px;background:var(--header-2);
   border-bottom:1px solid var(--grid-strong);
+  position:sticky;left:0;z-index:50;
 }
 .colhead .corner{background:var(--header-2);border-right:1px solid var(--grid-strong)}
 .colhead .ch{
@@ -181,17 +182,17 @@ ul,ol{padding:0;list-style:none}
 /* ============================================================
    WORKSHEET
    ============================================================ */
-.sheetwrap{display:flex;align-items:flex-start;max-width:1280px;margin:0 auto;overflow-x:auto}
+.sheetwrap{display:flex;align-items:flex-start;overflow-x:auto}
 
 /* row-number gutter */
 .gutter{
   width:var(--gutter);flex:0 0 var(--gutter);
   background:var(--header-2);border-right:1px solid var(--grid-strong);
-  position:relative;align-self:stretch;
+  position:sticky;left:0;align-self:stretch;
 }
 .gutter .gn{
   height:var(--row);line-height:var(--row);
-  text-align:center;font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  text-align:center;font-family:var(--mono);font-size:10px;color:var(--muted);
   border-bottom:1px solid var(--grid-soft);
 }
 .gutter .gn.active{background:var(--green);color:#fff;font-weight:700}
@@ -717,6 +718,14 @@ ul,ol{padding:0;list-style:none}
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
   .bar i{width:var(--lvl)}
+}
+
+/* Theme transition crossfade — animate only when user doesn't prefer reduced motion */
+@media (prefers-reduced-motion:no-preference){
+  .chrome,.titlebar,.menubar,.ribbon,.formulabar,.namebox,.fx,.formula,.colhead,.gutter,.tabbar,.statusbar,
+  .chrome--pbi,.titlebar--pbi,.menubar--pbi,.ribbon--pbi,.formulabar--pbi,.namebox--pbi,.fx--pbi,.formula--pbi,.colhead--pbi,.gutter--pbi,.tabbar--pbi,.statusbar--pbi{
+    transition:background-color .45s ease,color .45s ease,border-color .45s ease;
+  }
 }
 
 /* ============================================================

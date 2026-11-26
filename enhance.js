@@ -104,7 +104,85 @@
     });
   }
 
-  /* ---------- roadmap "now" breath pulse ---------- */
+  /* ---------- KPI count-up on first view ---------- */
+function initKPICount() {
+  if (reduce) return;
+  const kpis = $$(".kpi b");
+  if (!kpis.length) return;
+  kpis.forEach((el) => {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (en.isIntersecting) {
+          const text = en.target.textContent;
+          const prefix = text.match(/^([₹])/)?.[0] || "";
+          const suffix = text.match(/Cr$/)?.[0] || "";
+          const numStr = text.match(/[\d,]+/)?.[0] || "0";
+          const rawNum = parseFloat(numStr.replace(/,/g, ""));
+          const start = performance.now();
+          const dur = 1400;
+          function tick(now) {
+            const t = Math.min((now - start) / dur, 1);
+            const eased = 1 - Math.pow(1 - t, 3);
+            const animatedNum = rawNum * eased;
+            const formatted = animatedNum.toLocaleString("en-IN");
+            en.target.textContent = prefix + formatted + suffix;
+            if (t < 1) requestAnimationFrame(tick);
+            else en.target.textContent = prefix + numStr + suffix;
+          }
+          requestAnimationFrame(tick);
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: 0.3 });
+    io.observe(el);
+  });
+}
+
+/* ---------- certificate grid staggered slide-in ---------- */
+function initCertGrid() {
+  if (reduce || fine) return;
+  const certGrid = $(".cert-grid");
+  if (!certGrid) return;
+  gsap.from(".cert-grid .cert", {
+    y: 20, opacity: 0, duration: 0.6, ease: "power2.out",
+    stagger: 0.08,
+    scrollTrigger: { trigger: certGrid, start: "top 82%", once: true }
+  });
+  // stagger course-rows inside expanded details
+  const openDetails = $$(".cert-group:has(> summary[open]) .cert-courses .course-row");
+  openDetails.forEach((row, i) => {
+    gsap.from(row, { y: 10, opacity: 0, duration: 0.4, ease: "power2.out", stagger: 0.04, delay: 0.1 });
+  });
+}
+
+/* ---------- skill bar shimmer ---------- */
+function initSkillBarShimmer() {
+  if (reduce || fine) return;
+  const bars = $$(".bar i");
+  if (!bars.length) return;
+  // add shimmer keyframes
+  const already = document.querySelector("#shimmer-keyframes");
+  if (!already) {
+    const s = document.createElement("style");
+    s.id = "shimmer-keyframes";
+    s.textContent = `@keyframes shimmer { 0% { background-position: 0% center; } 100% { background-position: 200% center; } }`;
+    document.head.appendChild(s);
+  }
+  const barObs = new IntersectionObserver((entries) => {
+    entries.forEach((en) => {
+      if (en.isIntersecting) {
+        const bar = en.target;
+        bar.style.background = "linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent)";
+        bar.style.backgroundSize = "200% auto";
+        bar.style.animation = "shimmer 0.8s ease-out forwards";
+        barObs.unobserve(bar);
+      }
+    });
+  }, { threshold: 0.3 });
+  bars.forEach((b) => barObs.observe(b));
+}
+
+/* ---------- roadmap "now" breath pulse ---------- */
   function initRoadmapNowPulse() {
     if (reduce || fine) return;
     const nowItem = $(".rm-item--now");
@@ -394,6 +472,39 @@
         { scaleY: 1, duration: 0.4, ease: "back.out(1.7)", stagger: 0.08 }
       );
     }
+
+    // --- theme wipe + status bar recalculation ---
+    // Create the wipe element once and reuse/clean up
+    let wipeEl = document.querySelector("#themeWipe");
+    if (!wipeEl) {
+      wipeEl = document.createElement("div");
+      wipeEl.id = "themeWipe";
+      Object.assign(wipeEl.style, {
+        position: "fixed", inset: "0", pointerEvents: "none", zIndex: "40",
+        background: on ? "linear-gradient(90deg, #A9A9A9, #FFD700)" : "linear-gradient(90deg, #7FB3D5, #2E7D32)",
+        transform: "translateX(-100%)"
+      });
+      document.body.appendChild(wipeEl);
+    }
+    modeTransitionTl.add(() => { wipeEl.style.transform = "translateX(0%)"; }, 0, "+=0.35");
+    modeTransitionTl.add(() => { wipeEl.style.opacity = 0; wipeEl.style.transition = "opacity 0.3s ease-out"; }, "+=0.55");
+    modeTransitionTl.call(() => { if (wipeEl && wipeEl.parentElement) wipeEl.parentElement.removeChild(wipeEl); }, null, "+=0.65");
+
+    // Animate status bar recalculation through 0→100% over the wipe duration
+    if (!reduce) {
+      const recalc = $("#recalc");
+      if (recalc) {
+        const start = performance.now();
+        const wipeDur = 0.65;
+        function tick(now) {
+          const t = Math.min((now - start) / (wipeDur * 1000), 1);
+          const eased = 1 - Math.pow(1 - t, 3);
+          recalc.textContent = Math.round(eased * 100) + "%";
+          if (t < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+    }
   }
 
   function updateMode() {
@@ -478,6 +589,9 @@ window.addEventListener("scroll", () => {
     initFactPop();
     initChartPointHighlight();
     initRoadmapNowPulse();
+    initKPICount();
+    initCertGrid();
+    initSkillBarShimmer();
     initPBIHover();
     initHeroButtonLift();
     initHeroGradientPulse();
