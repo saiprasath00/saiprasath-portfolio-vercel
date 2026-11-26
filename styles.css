@@ -1265,3 +1265,101 @@ body.pbi-mode .st-sep{background:#333}
   .ribbon--pbi .rtabs{justify-content:center}
   body.pbi-mode .chrome{height:auto}
 }
+
+/* ============================================================
+   PROJECTOR + POINTER + LOADER VISUALS
+   (appended — powers the #site-loader mini-worksheet, the #x2p
+    pointer character, and the .pbi-projection projector light)
+   ============================================================ */
+
+/* ---------- Site loader: mini-worksheet frame ---------- */
+#site-loader .load-grid{
+  position:relative;
+  padding:7px 8px;
+  background:var(--paper);
+  border:1px solid var(--grid-strong);
+  border-radius:7px;
+  box-shadow:var(--shadow);
+}
+#site-loader .load-grid i{
+  border:1px solid var(--grid);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
+}
+/* selected-cell depth on the .on cells */
+#site-loader .load-grid i.on{
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45);
+}
+/* a tiny B2 cell chip in the corner */
+#site-loader .load-grid::after{
+  content:"B2";
+  position:absolute;top:-9px;right:-10px;
+  font:700 9px/1.4 var(--mono);letter-spacing:.03em;
+  color:var(--green-deep);background:var(--green-soft);
+  border:1px solid #C7E2D1;border-radius:4px;padding:1px 5px;
+  box-shadow:0 1px 2px rgba(24,32,25,.12);
+}
+#site-loader .loader-bar{
+  box-shadow:inset 0 1px 2px rgba(24,32,25,.14);
+}
+
+/* ---------- #x2p pointer character (tap the Power BI node) ---------- */
+.x2p-node.x2p-pbi{position:relative}
+.x2p-pointer{
+  position:absolute;top:-12px;right:-14px;
+  width:22px;height:22px;
+  opacity:0;pointer-events:none;
+  transform-origin:bottom right;
+  transition:transform .09s ease,opacity .18s ease;
+  z-index:3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M5.5 1.5 L5.5 19 L9.5 15.5 L12 20.5 L14 19.5 L11.5 14.5 L17 14.5 Z' fill='%23ffffff' stroke='%231B1B1B' stroke-width='1.7' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:center;background-size:contain;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.4));
+}
+/* the "press down" of a click */
+.x2p-pointer.is-tapping{transform:scale(.85)}
+/* click-burst ring */
+.x2p-pointer::after{
+  content:"";position:absolute;left:3px;top:3px;width:10px;height:10px;border-radius:50%;
+  border:2px solid var(--pbi-yellow);box-shadow:0 0 6px rgba(242,200,17,.6);
+  transform:scale(0);transform-origin:center;opacity:0;pointer-events:none;
+}
+.x2p-pointer.is-clicked::after{animation:x2pBurst .45s ease-out}
+@keyframes x2pBurst{
+  0%{transform:scale(0);opacity:.95}
+  100%{transform:scale(5.5);opacity:0}
+}
+
+/* ---------- .pbi-projection: projector light layer ---------- */
+.pbi-projection{
+  position:absolute;inset:0;
+  pointer-events:none;z-index:0;overflow:hidden;border-radius:inherit;
+}
+/* lift the real content above the light layer */
+.project--pbi > :not(.pbi-projection){position:relative;z-index:1}
+.pbi-beam{
+  position:absolute;top:0;bottom:0;left:calc(50% - 32px);width:64px;
+  transform-origin:center;
+  background:linear-gradient(180deg,
+    rgba(242,200,17,0) 0%,
+    rgba(255,247,206,.55) 26%,
+    rgba(242,200,17,.30) 58%,
+    rgba(242,200,17,0) 100%);
+  filter:blur(18px);
+  opacity:0;will-change:opacity,transform;
+}
+.pbi-glare{
+  position:absolute;top:-28px;left:50%;width:140px;height:140px;
+  border-radius:50%;transform:translateX(-50%);
+  background:radial-gradient(circle at center,
+    rgba(255,255,255,.9) 0%,
+    rgba(242,200,17,.40) 38%,
+    rgba(242,200,17,0) 70%);
+  filter:blur(30px);mix-blend-mode:screen;
+  opacity:0;will-change:opacity;
+}
+
+/* reduced motion: no CSS transitions/bursts, keep resting state hidden */
+@media (prefers-reduced-motion:reduce){
+  .x2p-pointer,.x2p-pointer::after{transition:none;animation:none}
+  .pbi-beam,.pbi-glare{transition:none}
+}
